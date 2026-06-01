@@ -1,0 +1,591 @@
+import { useState, useMemo, useEffect } from "react";
+
+/* ------------------------------------------------------------------ */
+/*  Vocabulary data — every term has a short gloss + an example so      */
+/*  the word is learned in context, not just memorised in isolation.   */
+/* ------------------------------------------------------------------ */
+const DATA = [
+  {
+    group: "Eco-tourism",
+    items: [
+      { t: "eco-tourism", m: "environmentally responsible tourism", e: "Eco-tourism lets travellers explore nature without damaging it." },
+      { t: "remote areas", m: "places far from cities", e: "Many endangered species survive only in remote areas." },
+      { t: "sustainable travel", m: "travel that minimises harm", e: "Sustainable travel is becoming a priority for younger tourists." },
+      { t: "nature reserves", m: "protected natural areas", e: "Visitors to nature reserves must follow strict rules." },
+      { t: "wildlife conservation", m: "protection of animals and habitats", e: "Tourism revenue can fund wildlife conservation projects." },
+      { t: "environmentally conscious tourists", m: "tourists who care about nature", e: "Environmentally conscious tourists tend to avoid single-use plastics." },
+      { t: "carbon footprint", m: "environmental impact caused by emissions", e: "Flying long distances significantly increases your carbon footprint." },
+      { t: "ecological balance", m: "stable relationship within nature", e: "Mass tourism can upset the ecological balance of fragile regions." },
+    ],
+  },
+  {
+    group: "Negative impacts",
+    items: [
+      { t: "cultural erosion", m: "gradual loss of culture", e: "Globalisation has accelerated cultural erosion in small towns." },
+      { t: "invasion of privacy", m: "disturbance of personal life", e: "Crowds of tourists can feel like an invasion of privacy for residents." },
+      { t: "exploitation of local culture", m: "using culture for profit", e: "Some resorts profit from the exploitation of local culture." },
+      { t: "loss of traditional values", m: "disappearance of customs and beliefs", e: "Rapid modernisation often leads to a loss of traditional values." },
+      { t: "commercialisation of traditions", m: "turning traditions into business", e: "The commercialisation of traditions can make festivals feel artificial." },
+      { t: "disrupt local lifestyles", m: "negatively change daily life", e: "Heavy traffic from tourism can disrupt local lifestyles." },
+      { t: "environmental damage", m: "harm to nature", e: "Unregulated tourism causes lasting environmental damage." },
+      { t: "excessive tourist influx", m: "too many tourists arriving", e: "An excessive tourist influx puts pressure on local resources." },
+    ],
+  },
+  {
+    group: "Solutions",
+    items: [
+      { t: "regulate tourist numbers", m: "control visitor amounts", e: "Authorities can regulate tourist numbers by issuing permits." },
+      { t: "impose strict regulations", m: "introduce firm rules", e: "Governments should impose strict regulations to protect heritage sites." },
+      { t: "protect cultural heritage", m: "preserve traditions and history", e: "We must protect cultural heritage for future generations." },
+      { t: "raise public awareness", m: "educate people about issues", e: "Campaigns can raise public awareness of responsible travel." },
+      { t: "community involvement", m: "participation of local people", e: "Successful projects depend on genuine community involvement." },
+      { t: "eco-friendly policies", m: "environmentally safe rules", e: "Hotels are adopting eco-friendly policies to cut waste." },
+      { t: "responsible tourism", m: "tourism that respects locals and nature", e: "Responsible tourism benefits both visitors and residents." },
+      { t: "preserve local identity", m: "maintain unique culture", e: "Small communities work hard to preserve local identity." },
+    ],
+  },
+  {
+    group: "Media & tech",
+    items: [
+      { t: "travel documentaries", m: "TV programmes about travel", e: "Travel documentaries can inspire people to visit new places." },
+      { t: "virtual experience", m: "experience through screens / media", e: "A virtual experience can never fully replace being there." },
+      { t: "digital content", m: "online videos and posts", e: "Travellers now share digital content from every destination." },
+      { t: "social media influencers", m: "popular online personalities", e: "Social media influencers shape where young people travel." },
+      { t: "immersive content", m: "highly engaging visual content", e: "VR offers immersive content that feels almost real." },
+      { t: "online platforms", m: "websites and apps", e: "Online platforms make booking trips effortless." },
+      { t: "travel vlogs", m: "video blogs about travel", e: "Her travel vlogs attract millions of viewers." },
+      { t: "visual entertainment", m: "enjoyable visual media", e: "Documentaries combine learning with visual entertainment." },
+    ],
+  },
+  {
+    group: "Travel & tourism",
+    items: [
+      { t: "travel abroad", m: "travel to another country", e: "Studying languages is easier once you travel abroad." },
+      { t: "firsthand experience", m: "direct personal experience", e: "Nothing beats the firsthand experience of a new culture." },
+      { t: "broaden horizons", m: "expand knowledge and understanding", e: "Travelling helps young people broaden their horizons." },
+      { t: "cultural immersion", m: "deep involvement in another culture", e: "Living with a host family allows true cultural immersion." },
+      { t: "travel expenses", m: "money spent on travel", e: "Rising travel expenses discourage some families from holidays." },
+      { t: "affordable tourism", m: "low-cost travel", e: "Budget airlines have made affordable tourism possible." },
+      { t: "satisfy curiosity", m: "provide enough interest / knowledge", e: "Documentaries can partly satisfy curiosity about distant lands." },
+      { t: "authentic experience", m: "real and genuine experience", e: "Tourists increasingly seek an authentic experience over luxury." },
+    ],
+  },
+  {
+    group: "Opinion · agree",
+    items: [
+      { t: "substitute real travel", m: "replace actual travelling", e: "Some argue that virtual tours can substitute real travel." },
+      { t: "reduce the desire to travel", m: "make people want to travel less", e: "Detailed documentaries may reduce the desire to travel." },
+      { t: "experience places virtually", m: "see places through screens", e: "Technology lets us experience places virtually." },
+      { t: "avoid travel expenses", m: "save the money a trip would cost", e: "Watching videos helps people avoid travel expenses." },
+      { t: "satisfy people's curiosity", m: "answer people's interest in a place", e: "High-quality media can satisfy people's curiosity." },
+    ],
+  },
+  {
+    group: "Opinion · disagree",
+    items: [
+      { t: "real experiences are irreplaceable", m: "nothing can replace being there", e: "For many, real experiences are irreplaceable." },
+      { t: "physical travel creates lasting memories", m: "real trips leave memories that last", e: "Physical travel creates lasting memories that screens cannot." },
+      { t: "media encourages tourism", m: "films and posts make people want to travel", e: "Rather than replacing it, media encourages tourism." },
+      { t: "inspire viewers to travel", m: "motivate the audience to go", e: "Documentaries often inspire viewers to travel themselves." },
+      { t: "develop intercultural understanding", m: "build understanding between cultures", e: "Only real travel can fully develop intercultural understanding." },
+    ],
+  },
+  {
+    group: "High-level verbs",
+    items: [
+      { t: "preserve endangered traditions", m: "keep dying customs alive", e: "Museums help preserve endangered traditions." },
+      { t: "promote sustainable tourism", m: "encourage low-harm travel", e: "The campaign aims to promote sustainable tourism." },
+      { t: "encourage responsible behaviour", m: "get people to act respectfully", e: "Clear signs encourage responsible behaviour among visitors." },
+      { t: "stimulate economic development", m: "boost the local economy", e: "Tourism can stimulate economic development in rural areas." },
+      { t: "minimize environmental impact", m: "reduce harm to nature", e: "Eco-lodges are designed to minimize environmental impact." },
+      { t: "strengthen cultural awareness", m: "increase knowledge of cultures", e: "Exchange programmes strengthen cultural awareness." },
+      { t: "discourage mass tourism", m: "reduce large-scale tourism", e: "Higher fees are used to discourage mass tourism." },
+      { t: "support local economies", m: "help local businesses earn", e: "Buying local crafts helps support local economies." },
+    ],
+  },
+  {
+    group: "Collocations",
+    items: [
+      { t: "fragile communities", m: "easily harmed local groups", e: "Tourism can overwhelm fragile communities." },
+      { t: "remote villages", m: "isolated rural settlements", e: "Roads have brought tourists to once-remote villages." },
+      { t: "cultural authenticity", m: "genuine, original culture", e: "Over-development threatens cultural authenticity." },
+      { t: "environmental sustainability", m: "long-term care for nature", e: "Environmental sustainability should guide tourism policy." },
+      { t: "tourist behaviour", m: "how visitors act", e: "Education can improve tourist behaviour." },
+      { t: "global exposure", m: "worldwide attention", e: "Social media gives small towns global exposure." },
+      { t: "economic dependency on tourism", m: "relying on tourism for income", e: "Economic dependency on tourism leaves regions vulnerable." },
+      { t: "tourism-related revenue", m: "money earned from tourism", e: "Tourism-related revenue funds local schools." },
+      { t: "responsible travel practices", m: "respectful ways of travelling", e: "Hotels are adopting responsible travel practices." },
+      { t: "cultural preservation efforts", m: "work to protect traditions", e: "Governments fund cultural preservation efforts." },
+    ],
+  },
+  {
+    group: "Idioms",
+    items: [
+      { t: "a window into the world", m: "a way to learn about other places", e: "Documentaries are a window into the world." },
+      { t: "hit the road", m: "start travelling", e: "After exams, we're going to hit the road." },
+      { t: "travel broadens the mind", m: "travel increases knowledge", e: "As they say, travel broadens the mind." },
+      { t: "seeing is believing", m: "direct experience is more convincing", e: "Photos are nice, but seeing is believing." },
+      { t: "the pros outweigh the cons", m: "advantages are greater than disadvantages", e: "Overall, the pros outweigh the cons." },
+    ],
+  },
+];
+
+const ALL = DATA.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group })));
+const TOTAL = ALL.length;
+const STORE_KEY = "ielts-travel-vocab-known-v1";
+
+/* ------------------------------------------------------------------ */
+/*  tiny inline icons                                                  */
+/* ------------------------------------------------------------------ */
+const I = {
+  sun: (p) => (<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" /></svg>),
+  moon: (p) => (<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z" /></svg>),
+  leaf: (p) => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M11 20C6 20 3 16 3 11 9 11 13 7 20 4c1 7-2 16-9 16z" /><path d="M9 17c2.5-3 5-5 9-7" /></svg>),
+  arrowL: (p) => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M15 18l-6-6 6-6" /></svg>),
+  arrowR: (p) => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M9 6l6 6-6 6" /></svg>),
+  shuffle: (p) => (<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>),
+  check: (p) => (<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M20 6 9 17l-5-5" /></svg>),
+  x: (p) => (<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M18 6 6 18M6 6l12 12" /></svg>),
+  flip: (p) => (<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" /></svg>),
+  search: (p) => (<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" {...p}><circle cx="11" cy="11" r="7" /><path d="M21 21l-4-4" /></svg>),
+};
+
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export default function App() {
+  const [dark, setDark] = useState(false);
+  const [tab, setTab] = useState("cards"); // cards | quiz | glossary
+  const [category, setCategory] = useState("All");
+
+  // ---- progress (persisted) ----
+  const [known, setKnown] = useState(() => new Set());
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (window.storage) {
+          const r = await window.storage.get(STORE_KEY);
+          if (r && r.value) setKnown(new Set(JSON.parse(r.value)));
+        }
+      } catch (e) { /* no stored progress yet */ }
+      setLoaded(true);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    (async () => {
+      try {
+        if (window.storage) await window.storage.set(STORE_KEY, JSON.stringify([...known]));
+      } catch (e) { /* storage unavailable — session-only */ }
+    })();
+  }, [known, loaded]);
+
+  // ---- flashcard deck ----
+  const [deck, setDeck] = useState(() => ALL);
+  const [pos, setPos] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+
+  function pickCategory(cat) {
+    setCategory(cat);
+    const base = cat === "All" ? ALL : ALL.filter((x) => x.group === cat);
+    setDeck(base);
+    setPos(0);
+    setFlipped(false);
+  }
+  function shuffleDeck() {
+    setDeck((d) => shuffleArr(d));
+    setPos(0);
+    setFlipped(false);
+  }
+  function go(delta) {
+    setFlipped(false);
+    setPos((p) => (p + delta + deck.length) % deck.length);
+  }
+  const card = deck[pos];
+  const isKnown = card && known.has(card.t);
+
+  function mark(knownNow) {
+    if (!card) return;
+    setKnown((prev) => {
+      const n = new Set(prev);
+      if (knownNow) n.add(card.t); else n.delete(card.t);
+      return n;
+    });
+    setTimeout(() => go(1), 160);
+  }
+
+  // ---- quiz ----
+  const [q, setQ] = useState(null);
+  const [picked, setPicked] = useState(null);
+  const [score, setScore] = useState(0);
+  const [asked, setAsked] = useState(0);
+  const [streak, setStreak] = useState(0);
+
+  function newQuestion(cat = category) {
+    const pool = cat === "All" ? ALL : ALL.filter((x) => x.group === cat);
+    const target = pool[Math.floor(Math.random() * pool.length)];
+    const distractors = shuffleArr(ALL.filter((x) => x.m !== target.m)).slice(0, 3);
+    const options = shuffleArr([target, ...distractors]);
+    setQ({ target, options });
+    setPicked(null);
+  }
+  useEffect(() => {
+    if (tab === "quiz") newQuestion(category);
+    // eslint-disable-next-line
+  }, [tab, category]);
+
+  function answer(opt) {
+    if (picked) return;
+    setPicked(opt);
+    setAsked((a) => a + 1);
+    if (opt.m === q.target.m) { setScore((s) => s + 1); setStreak((s) => s + 1); }
+    else setStreak(0);
+  }
+
+  // ---- glossary ----
+  const [search, setSearch] = useState("");
+  const glossary = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    if (!s) return DATA;
+    return DATA.map((g) => ({
+      group: g.group,
+      items: g.items.filter((it) => it.t.toLowerCase().includes(s) || it.m.toLowerCase().includes(s)),
+    })).filter((g) => g.items.length);
+  }, [search]);
+
+  const cats = ["All", ...DATA.map((g) => g.group)];
+  const pct = Math.round((known.size / TOTAL) * 100);
+
+  return (
+    <div className="app" data-theme={dark ? "dark" : "light"}>
+      <style>{css}</style>
+
+      <div className="wrap">
+        {/* masthead */}
+        <header className="masthead">
+          <div className="brand">
+            <span className="mark"><I.leaf /></span>
+            <div>
+              <div className="kicker">IELTS Writing · Band 7.0–7.5</div>
+              <h1 className="title">Eco-tourism &amp; Travel Media</h1>
+            </div>
+          </div>
+          <button className="theme" onClick={() => setDark((d) => !d)} aria-label="Toggle theme">
+            {dark ? <I.sun /> : <I.moon />}
+          </button>
+        </header>
+        <div className="rule" />
+
+        {/* tabs */}
+        <nav className="tabs">
+          {[["cards", "Flashcards"], ["quiz", "Quiz"], ["glossary", "Glossary"]].map(([k, label]) => (
+            <button key={k} className={"tab" + (tab === k ? " on" : "")} onClick={() => setTab(k)}>{label}</button>
+          ))}
+        </nav>
+
+        {/* category chips (cards + quiz) */}
+        {tab !== "glossary" && (
+          <div className="chips">
+            {cats.map((c) => (
+              <button key={c} className={"chip" + (category === c ? " on" : "")} onClick={() => pickCategory(c)}>{c}</button>
+            ))}
+          </div>
+        )}
+
+        {/* ---------- FLASHCARDS ---------- */}
+        {tab === "cards" && (
+          <section className="panel">
+            <div className="prog">
+              <div className="prog-bar"><span style={{ width: pct + "%" }} /></div>
+              <div className="prog-txt">{known.size} of {TOTAL} learned · {pct}%</div>
+            </div>
+
+            <div className="card" onClick={() => setFlipped((f) => !f)}>
+              <div className={"card-inner" + (flipped ? " flipped" : "")}>
+                <div className="face front">
+                  <span className="tag">{card.group}</span>
+                  {isKnown && <span className="badge"><I.check /></span>}
+                  <div className="term">{card.t}</div>
+                  <div className="hint"><I.flip /> tap to reveal</div>
+                </div>
+                <div className="face back">
+                  <span className="lbl">Meaning</span>
+                  <div className="meaning">{card.m}</div>
+                  <div className="divider" />
+                  <span className="lbl">In context</span>
+                  <div className="example">“{card.e}”</div>
+                  <div className="hint"><I.flip /> tap to flip back</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="controls">
+              <button className="ctrl" onClick={() => go(-1)} aria-label="Previous"><I.arrowL /></button>
+              <button className="ctrl wide" onClick={shuffleDeck}><I.shuffle /> Shuffle</button>
+              <div className="counter">{pos + 1} / {deck.length}</div>
+              <button className="ctrl" onClick={() => go(1)} aria-label="Next"><I.arrowR /></button>
+            </div>
+
+            <div className="mark-row">
+              <button className="mk learn" onClick={() => mark(false)}><I.x /> Still learning</button>
+              <button className="mk got" onClick={() => mark(true)}><I.check /> I know this</button>
+            </div>
+
+            {known.size > 0 && (
+              <button className="reset" onClick={() => setKnown(new Set())}>Reset progress</button>
+            )}
+          </section>
+        )}
+
+        {/* ---------- QUIZ ---------- */}
+        {tab === "quiz" && q && (
+          <section className="panel">
+            <div className="score">
+              <span>Score <b>{score}</b>/{asked}</span>
+              <span className="streak">Streak <b>{streak}</b>{streak >= 3 ? " 🔥" : ""}</span>
+            </div>
+
+            <div className="q-card">
+              <span className="tag">{q.target.group}</span>
+              <div className="q-label">What does this mean?</div>
+              <div className="q-term">{q.target.t}</div>
+            </div>
+
+            <div className="options">
+              {q.options.map((opt, i) => {
+                let cls = "option";
+                if (picked) {
+                  if (opt.m === q.target.m) cls += " correct";
+                  else if (opt.m === picked.m) cls += " wrong";
+                  else cls += " dim";
+                }
+                return (
+                  <button key={i} className={cls} onClick={() => answer(opt)} disabled={!!picked}>
+                    <span className="opt-key">{String.fromCharCode(65 + i)}</span>
+                    <span>{opt.m}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {picked && (
+              <div className="q-foot">
+                <div className="verdict">
+                  {picked.m === q.target.m ? "Correct ✓" : "Not quite —"}
+                  {picked.m !== q.target.m && <span className="ans"> {q.target.t} = {q.target.m}</span>}
+                </div>
+                <button className="next" onClick={() => newQuestion(category)}>Next question <I.arrowR /></button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ---------- GLOSSARY ---------- */}
+        {tab === "glossary" && (
+          <section className="panel">
+            <div className="searchbox">
+              <I.search />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search a word or meaning…"
+              />
+            </div>
+            <div className="gloss">
+              {glossary.map((g) => (
+                <div key={g.group} className="g-group">
+                  <h3 className="g-head">{g.group}</h3>
+                  {g.items.map((it) => (
+                    <div key={it.t} className="g-item">
+                      <div className="g-top">
+                        <span className="g-term">{it.t}</span>
+                        <span className="g-mean">{it.m}</span>
+                      </div>
+                      <div className="g-ex">“{it.e}”</div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              {glossary.length === 0 && <div className="empty">No matches.</div>}
+            </div>
+          </section>
+        )}
+
+        <footer className="foot"><I.leaf /> {TOTAL} terms · tap, test, review</footer>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{
+  --paper:#F2ECDD; --ink:#1F261E; --ink-soft:#4A5141; --muted:#857E6A;
+  --line:#D9CFB6; --green:#285C46; --accent:#BE5F2C; --accent-2:#E29A5C;
+  --card:#FBF7EC; --shadow:rgba(40,50,35,.16); --chip:#FFFDF6; --dot:rgba(31,38,30,.05);
+  --good:#2E7D52; --good-bg:#E4F0E4; --bad:#B23B2E; --bad-bg:#F6E2DC;
+  font-family:'Hanken Grotesk',sans-serif; color:var(--ink);
+  background:var(--paper);
+  background-image:radial-gradient(var(--dot) 1px,transparent 1px);
+  background-size:22px 22px;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+.app[data-theme="dark"]{
+  --paper:#141C16; --ink:#ECE6D6; --ink-soft:#C5BEAA; --muted:#8E9580;
+  --line:#2B392D; --green:#74B894; --accent:#E18A4C; --accent-2:#C0632F;
+  --card:#1C261A; --shadow:rgba(0,0,0,.5); --chip:#202B1E; --dot:rgba(236,230,214,.045);
+  --good:#7BC79A; --good-bg:#1E3525; --bad:#E08877; --bad-bg:#3A201C;
+}
+.wrap{max-width:760px;margin:0 auto;padding:26px 18px 60px;}
+
+.masthead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  animation:rise .6s ease both;}
+.brand{display:flex;gap:13px;align-items:center;}
+.mark{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;
+  color:var(--paper);background:var(--green);box-shadow:0 4px 14px var(--shadow);}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);}
+.title{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.5rem,5.5vw,2.15rem);
+  line-height:1.05;letter-spacing:-.01em;margin-top:3px;}
+.theme{flex:none;width:40px;height:40px;border-radius:11px;border:1px solid var(--line);
+  background:var(--chip);color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;transition:.2s;}
+.theme:hover{color:var(--accent);border-color:var(--accent);}
+.rule{height:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding-top:3px;margin:18px 0 16px;}
+
+.tabs{display:flex;gap:6px;background:var(--chip);border:1px solid var(--line);
+  border-radius:13px;padding:5px;margin-bottom:14px;}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font-family:inherit;font-weight:600;
+  font-size:14px;padding:9px 6px;border-radius:9px;cursor:pointer;transition:.2s;}
+.tab.on{background:var(--green);color:var(--paper);box-shadow:0 2px 8px var(--shadow);}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;
+  scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--ink-soft);
+  font-family:inherit;font-weight:600;font-size:13px;padding:7px 13px;border-radius:999px;
+  cursor:pointer;white-space:nowrap;transition:.18s;}
+.chip:hover{border-color:var(--accent);color:var(--accent);}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+.panel{animation:rise .5s ease both;animation-delay:.05s;}
+
+/* progress */
+.prog{margin-bottom:16px;}
+.prog-bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;}
+.prog-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--accent-2));
+  border-radius:99px;transition:width .4s ease;}
+.prog-txt{font-size:12.5px;color:var(--muted);margin-top:6px;font-weight:600;}
+
+/* flashcard */
+.card{perspective:1500px;cursor:pointer;height:clamp(330px,52vh,440px);margin-bottom:16px;}
+.card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,.1,.2,1);}
+.card-inner.flipped{transform:rotateY(180deg);}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 14px 34px var(--shadow);padding:26px 24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.back{transform:rotateY(180deg);justify-content:flex-start;}
+.tag{position:absolute;top:16px;left:16px;font-size:10.5px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--green);background:var(--chip);border:1px solid var(--line);
+  padding:4px 9px;border-radius:999px;}
+.badge{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;
+  background:var(--good);color:#fff;display:grid;place-items:center;}
+.term{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.7rem,6.5vw,2.9rem);
+  line-height:1.08;letter-spacing:-.015em;color:var(--ink);}
+.hint{position:absolute;bottom:16px;left:0;right:0;display:flex;gap:6px;align-items:center;
+  justify-content:center;font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em;}
+.back .lbl{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+  margin-top:42px;}
+.back .lbl:first-of-type{margin-top:30px;}
+.meaning{font-family:'Fraunces',serif;font-size:clamp(1.2rem,4.5vw,1.6rem);font-weight:500;
+  margin-top:8px;line-height:1.25;color:var(--ink);}
+.divider{width:46px;height:2px;background:var(--line);margin:20px 0 4px;}
+.example{font-size:15.5px;line-height:1.5;color:var(--ink-soft);margin-top:8px;font-style:italic;
+  max-width:36ch;}
+
+.controls{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.ctrl{border:1px solid var(--line);background:var(--chip);color:var(--ink-soft);height:46px;
+  border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+  font-family:inherit;font-weight:600;font-size:14px;padding:0 12px;transition:.18s;}
+.ctrl:hover{border-color:var(--accent);color:var(--accent);}
+.ctrl.wide{flex:1;}
+.counter{font-size:13px;font-weight:700;color:var(--muted);min-width:54px;text-align:center;}
+
+.mark-row{display:flex;gap:10px;}
+.mk{flex:1;border:0;height:48px;border-radius:13px;font-family:inherit;font-weight:700;font-size:14.5px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.18s;}
+.mk.learn{background:var(--bad-bg);color:var(--bad);}
+.mk.got{background:var(--good-bg);color:var(--good);}
+.mk:hover{transform:translateY(-1px);}
+.mk:active{transform:translateY(0);}
+.reset{display:block;margin:16px auto 0;background:none;border:0;color:var(--muted);
+  font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.reset:hover{color:var(--bad);}
+
+/* quiz */
+.score{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--ink-soft);
+  margin-bottom:14px;}
+.score b{color:var(--ink);}
+.streak{color:var(--accent);}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 12px 28px var(--shadow);padding:30px 22px 28px;position:relative;text-align:center;margin-bottom:14px;}
+.q-label{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  margin-top:14px;}
+.q-term{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.5rem,6vw,2.4rem);
+  line-height:1.1;letter-spacing:-.01em;margin-top:8px;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.option{display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+  border:1px solid var(--line);background:var(--chip);color:var(--ink);font-family:inherit;
+  font-size:15px;font-weight:500;padding:14px 15px;border-radius:13px;cursor:pointer;transition:.16s;}
+.option:hover:not(:disabled){border-color:var(--accent);}
+.option:disabled{cursor:default;}
+.opt-key{flex:none;width:26px;height:26px;border-radius:7px;background:var(--paper);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted);}
+.option.correct{background:var(--good-bg);border-color:var(--good);color:var(--good);}
+.option.correct .opt-key{background:var(--good);border-color:var(--good);color:#fff;}
+.option.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);}
+.option.wrong .opt-key{background:var(--bad);border-color:var(--bad);color:#fff;}
+.option.dim{opacity:.55;}
+.q-foot{margin-top:16px;}
+.verdict{font-size:14.5px;font-weight:600;color:var(--ink-soft);margin-bottom:12px;text-align:center;}
+.verdict .ans{display:block;margin-top:4px;color:var(--ink);font-weight:500;}
+.next{width:100%;border:0;background:var(--green);color:var(--paper);font-family:inherit;font-weight:700;
+  font-size:15px;height:50px;border-radius:13px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;gap:8px;transition:.18s;}
+.next:hover{filter:brightness(1.06);}
+
+/* glossary */
+.searchbox{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--chip);
+  border-radius:13px;padding:0 14px;margin-bottom:18px;color:var(--muted);}
+.searchbox input{flex:1;border:0;background:transparent;font-family:inherit;font-size:15px;
+  color:var(--ink);padding:13px 0;outline:none;}
+.gloss{display:flex;flex-direction:column;gap:22px;}
+.g-head{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;color:var(--green);
+  padding-bottom:8px;border-bottom:2px solid var(--line);margin-bottom:10px;}
+.app[data-theme="dark"] .g-head{color:var(--accent-2);}
+.g-item{padding:11px 0;border-bottom:1px solid var(--line);}
+.g-item:last-child{border-bottom:0;}
+.g-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;}
+.g-term{font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem;color:var(--ink);}
+.g-mean{font-size:14px;color:var(--muted);}
+.g-ex{font-size:13.5px;font-style:italic;color:var(--ink-soft);margin-top:4px;}
+.empty{color:var(--muted);text-align:center;padding:30px;}
+
+.foot{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:34px;
+  font-size:12.5px;color:var(--muted);font-weight:600;}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+`;
